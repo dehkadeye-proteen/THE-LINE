@@ -28,11 +28,11 @@ jobs:
           java -version
           gradle --version
           echo Testing canonical Google Maven endpoint...
-          curl.exe -sS -L --connect-timeout 15 --max-time 45 -o NUL -w "GOOGLE_DL_HTTP=%%{http_code} FINAL_URL=%%{url_effective}\n" https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom
+          curl.exe -sS -L --connect-timeout 15 --max-time 45 -o NUL -w "GOOGLE_DL_HTTP=%{http_code} FINAL_URL=%{url_effective}\n" https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom
           echo Testing maven.google.com endpoint...
-          curl.exe -sS -L --connect-timeout 15 --max-time 45 -o NUL -w "GOOGLE_MAVEN_HTTP=%%{http_code} FINAL_URL=%%{url_effective}\n" https://maven.google.com/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom
+          curl.exe -sS -L --connect-timeout 15 --max-time 45 -o NUL -w "GOOGLE_MAVEN_HTTP=%{http_code} FINAL_URL=%{url_effective}\n" https://maven.google.com/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom
           echo Testing marker endpoint...
-          curl.exe -sS -L --connect-timeout 15 --max-time 45 -o NUL -w "GOOGLE_MARKER_HTTP=%%{http_code} FINAL_URL=%%{url_effective}\n" https://dl.google.com/dl/android/maven2/com/android/application/com.android.application.gradle.plugin/8.6.1/com.android.application.gradle.plugin-8.6.1.pom
+          curl.exe -sS -L --connect-timeout 15 --max-time 45 -o NUL -w "GOOGLE_MARKER_HTTP=%{http_code} FINAL_URL=%{url_effective}\n" https://dl.google.com/dl/android/maven2/com/android/application/com.android.application.gradle.plugin/8.6.1/com.android.application.gradle.plugin-8.6.1.pom
       - name: Assemble debug APK
         shell: cmd
         run: gradle --no-daemon --stacktrace --info :android:assembleDebug
