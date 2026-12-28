@@ -27,7 +27,7 @@ jobs:
         run: |
           echo ==== JAVA AND GRADLE ====
           java -version
-          gradle --version
+          call gradle --version
           echo ==== CANONICAL GOOGLE MAVEN POM ====
           curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\\theline-google-headers.txt" -o "%TEMP%\\theline-google-agp.pom" "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
           echo CURL_EXIT=%ERRORLEVEL%
