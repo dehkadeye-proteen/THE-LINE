@@ -48,6 +48,25 @@ jobs:
           echo CURL_EXIT=%ERRORLEVEL%
           if exist "%TEMP%\theline-marker-headers.txt" type "%TEMP%\theline-marker-headers.txt"
           if exist "%TEMP%\theline-marker-agp.pom" dir "%TEMP%\theline-marker-agp.pom"
+      - name: Locate Android SDK
+        shell: cmd
+        run: |
+          echo ==== LOCATE ANDROID SDK ====
+          set "SDK_DIR="
+          if defined ANDROID_SDK_ROOT if exist "%ANDROID_SDK_ROOT%\\platforms" set "SDK_DIR=%ANDROID_SDK_ROOT%"
+          if not defined SDK_DIR if defined ANDROID_HOME if exist "%ANDROID_HOME%\\platforms" set "SDK_DIR=%ANDROID_HOME%"
+          if not defined SDK_DIR if exist "%LOCALAPPDATA%\\Android\\Sdk\\platforms" set "SDK_DIR=%LOCALAPPDATA%\\Android\\Sdk"
+          if not defined SDK_DIR if exist "C:\\Android\\Sdk\\platforms" set "SDK_DIR=C:\\Android\\Sdk"
+          if not defined SDK_DIR (
+            echo ERROR: Android SDK not found in configured variables or standard Windows locations.
+            echo Checked ANDROID_SDK_ROOT, ANDROID_HOME, %%LOCALAPPDATA%%\\Android\\Sdk, and C:\\Android\\Sdk.
+            exit /b 1
+          )
+          echo Found Android SDK at: %SDK_DIR%
+          echo ANDROID_HOME=%SDK_DIR%>>"%GITHUB_ENV%"
+          echo ANDROID_SDK_ROOT=%SDK_DIR%>>"%GITHUB_ENV%"
+          echo ==== SDK PLATFORMS ====
+          dir "%SDK_DIR%\\platforms"
       - name: Assemble debug APK
         shell: cmd
         run: gradle --no-daemon --stacktrace --info :android:assembleDebug
