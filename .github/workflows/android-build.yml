@@ -18,6 +18,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - name: Install Android 35 platform and build tools
+        shell: cmd
+        run: |
+          call sdkmanager.bat "platforms;android-35" "build-tools;35.0.0"
+          if errorlevel 1 exit /b 1
+          call sdkmanager.bat --list_installed
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
