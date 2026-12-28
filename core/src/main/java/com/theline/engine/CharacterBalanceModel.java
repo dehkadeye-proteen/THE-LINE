@@ -1,24 +1,27 @@
 package com.theline.engine;
 
-/**
- * Small deterministic acting model for a character crossing a moving surface.
- * It produces pose intent, not artwork: animation/rendering layers interpret it.
- */
+/** Deterministic acting model for a character crossing a moving surface. */
 public final class CharacterBalanceModel {
     public enum State { STEADY, BALANCING, STUMBLING, RECOVERING }
 
-    public record Pose(State state, float lean, float armSpread,
-                       float stepUrgency, float recovery) {}
+    public static final class Pose {
+        private final State state;
+        private final float lean, armSpread, stepUrgency, recovery;
+        public Pose(State state, float lean, float armSpread, float stepUrgency, float recovery) {
+            this.state = state; this.lean = lean; this.armSpread = armSpread;
+            this.stepUrgency = stepUrgency; this.recovery = recovery;
+        }
+        public State state() { return state; }
+        public float lean() { return lean; }
+        public float armSpread() { return armSpread; }
+        public float stepUrgency() { return stepUrgency; }
+        public float recovery() { return recovery; }
+    }
 
     private State state = State.STEADY;
     private float recovery;
     private float filteredTilt;
 
-    /**
-     * @param surfaceTiltRadians signed surface angle
-     * @param surfaceAngularVelocityRadians signed angular velocity
-     * @param deltaSeconds simulation delta
-     */
     public Pose update(float surfaceTiltRadians, float surfaceAngularVelocityRadians,
                        float deltaSeconds) {
         float dt = Math.max(0f, Math.min(deltaSeconds, 0.05f));
@@ -27,11 +30,9 @@ public final class CharacterBalanceModel {
         float intensity = Math.min(1f, Math.abs(filteredTilt) / 0.48f);
 
         if (intensity > 0.78f) {
-            state = State.STUMBLING;
-            recovery = 0f;
+            state = State.STUMBLING; recovery = 0f;
         } else if (state == State.STUMBLING) {
-            state = State.RECOVERING;
-            recovery = 0f;
+            state = State.RECOVERING; recovery = 0f;
         } else if (state == State.RECOVERING) {
             recovery = Math.min(1f, recovery + dt * 2.4f);
             if (recovery >= 1f && intensity < 0.2f) state = State.STEADY;
@@ -49,9 +50,5 @@ public final class CharacterBalanceModel {
         return new Pose(state, lean * (1f - blend), spread, urgency, recovery);
     }
 
-    public void reset() {
-        state = State.STEADY;
-        recovery = 0f;
-        filteredTilt = 0f;
-    }
+    public void reset() { state = State.STEADY; recovery = 0f; filteredTilt = 0f; }
 }
