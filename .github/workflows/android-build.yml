@@ -29,20 +29,20 @@ jobs:
           java -version
           call gradle --version
           echo ==== CANONICAL GOOGLE MAVEN POM ====
-          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\\theline-google-headers.txt" -o "%TEMP%\\theline-google-agp.pom" "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\theline-google-headers.txt" -o "%TEMP%\theline-google-agp.pom" "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
           echo CURL_EXIT=%ERRORLEVEL%
-          if exist "%TEMP%\\theline-google-headers.txt" type "%TEMP%\\theline-google-headers.txt"
-          if exist "%TEMP%\\theline-google-agp.pom" dir "%TEMP%\\theline-google-agp.pom"
+          if exist "%TEMP%\theline-google-headers.txt" type "%TEMP%\theline-google-headers.txt"
+          if exist "%TEMP%\theline-google-agp.pom" dir "%TEMP%\theline-google-agp.pom"
           echo ==== GOOGLE MAVEN ALIAS POM ====
-          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\\theline-alias-headers.txt" -o "%TEMP%\\theline-alias-agp.pom" "https://maven.google.com/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\theline-alias-headers.txt" -o "%TEMP%\theline-alias-agp.pom" "https://maven.google.com/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
           echo CURL_EXIT=%ERRORLEVEL%
-          if exist "%TEMP%\\theline-alias-headers.txt" type "%TEMP%\\theline-alias-headers.txt"
-          if exist "%TEMP%\\theline-alias-agp.pom" dir "%TEMP%\\theline-alias-agp.pom"
+          if exist "%TEMP%\theline-alias-headers.txt" type "%TEMP%\theline-alias-headers.txt"
+          if exist "%TEMP%\theline-alias-agp.pom" dir "%TEMP%\theline-alias-agp.pom"
           echo ==== ANDROID PLUGIN MARKER POM ====
-          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\\theline-marker-headers.txt" -o "%TEMP%\\theline-marker-agp.pom" "https://dl.google.com/dl/android/maven2/com/android/application/com.android.application.gradle.plugin/8.6.1/com.android.application.gradle.plugin-8.6.1.pom"
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\theline-marker-headers.txt" -o "%TEMP%\theline-marker-agp.pom" "https://dl.google.com/dl/android/maven2/com/android/application/com.android.application.gradle.plugin/8.6.1/com.android.application.gradle.plugin-8.6.1.pom"
           echo CURL_EXIT=%ERRORLEVEL%
-          if exist "%TEMP%\\theline-marker-headers.txt" type "%TEMP%\\theline-marker-headers.txt"
-          if exist "%TEMP%\\theline-marker-agp.pom" dir "%TEMP%\\theline-marker-agp.pom"
+          if exist "%TEMP%\theline-marker-headers.txt" type "%TEMP%\theline-marker-headers.txt"
+          if exist "%TEMP%\theline-marker-agp.pom" dir "%TEMP%\theline-marker-agp.pom"
       - name: Assemble debug APK
         shell: cmd
         run: gradle --no-daemon --stacktrace --info :android:assembleDebug
