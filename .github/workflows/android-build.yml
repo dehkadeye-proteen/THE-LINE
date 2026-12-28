@@ -27,12 +27,18 @@ jobs:
         run: |
           java -version
           gradle --version
-          echo ==== CANONICAL GOOGLE MAVEN ====
-          curl.exe -sS -I -L --connect-timeout 15 --max-time 45 https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom
-          echo ==== GOOGLE MAVEN ALIAS ====
-          curl.exe -sS -I -L --connect-timeout 15 --max-time 45 https://maven.google.com/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom
-          echo ==== ANDROID PLUGIN MARKER ====
-          curl.exe -sS -I -L --connect-timeout 15 --max-time 45 https://dl.google.com/dl/android/maven2/com/android/application/com.android.application.gradle.plugin/8.6.1/com.android.application.gradle.plugin-8.6.1.pom
+          echo ==== CANONICAL GOOGLE MAVEN POM ====
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -o "%RUNNER_TEMP%\\agp-google.pom" -w "HTTP_CODE=%{http_code} SIZE_DOWNLOAD=%{size_download} URL=%{url_effective}\\n" "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
+          echo CURL_EXIT=%ERRORLEVEL%
+          if exist "%RUNNER_TEMP%\\agp-google.pom" dir "%RUNNER_TEMP%\\agp-google.pom"
+          echo ==== GOOGLE MAVEN ALIAS POM ====
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -o "%RUNNER_TEMP%\\agp-alias.pom" -w "HTTP_CODE=%{http_code} SIZE_DOWNLOAD=%{size_download} URL=%{url_effective}\\n" "https://maven.google.com/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
+          echo CURL_EXIT=%ERRORLEVEL%
+          if exist "%RUNNER_TEMP%\\agp-alias.pom" dir "%RUNNER_TEMP%\\agp-alias.pom"
+          echo ==== ANDROID PLUGIN MARKER POM ====
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -o "%RUNNER_TEMP%\\agp-marker.pom" -w "HTTP_CODE=%{http_code} SIZE_DOWNLOAD=%{size_download} URL=%{url_effective}\\n" "https://dl.google.com/dl/android/maven2/com/android/application/com.android.application.gradle.plugin/8.6.1/com.android.application.gradle.plugin-8.6.1.pom"
+          echo CURL_EXIT=%ERRORLEVEL%
+          if exist "%RUNNER_TEMP%\\agp-marker.pom" dir "%RUNNER_TEMP%\\agp-marker.pom"
       - name: Assemble debug APK
         shell: cmd
         run: gradle --no-daemon --stacktrace --info :android:assembleDebug
