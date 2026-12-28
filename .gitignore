@@ -1,0 +1,25 @@
+# Gradle / Java
+.gradle/
+build/
+**/build/
+*.class
+*.jar
+*.war
+
+# Android
+local.properties
+ captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Generated
+*.log
+*.tmp
