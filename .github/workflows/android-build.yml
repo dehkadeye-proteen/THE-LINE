@@ -23,10 +23,12 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Verify Java and Gradle
+        shell: cmd
         run: |
           java -version
           gradle --version
       - name: Assemble debug APK
+        shell: cmd
         run: gradle --no-daemon --stacktrace :android:assembleDebug
       - name: Upload APK
         if: success()
