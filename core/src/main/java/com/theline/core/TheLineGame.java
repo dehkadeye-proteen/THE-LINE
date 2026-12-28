@@ -329,7 +329,7 @@ public final class TheLineGame extends ApplicationAdapter {
     private void drawBridge() {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (int i = 1; i < committedLines.size; i++) {
-            capsuleLine(committedLines.get(i - 1), committedLines.get(i), 0.15f, 0.18f, 0.16f, 1f);
+            capsuleLine(committedLines.get(i - 1), committedLines.get(i), 0.15f, 0.18f, 0.16f, 0.14f, 1f);
             capsuleLine(committedLines.get(i - 1), committedLines.get(i), 0.085f, 0.94f, 0.79f, 0.58f, 1f);
         }
         for (int i = 1; i < stroke.size; i++) {
