@@ -1,13 +1,14 @@
-name: Android debug build
+name: LINE ENGINE lab Android verification
 on:
+  push:
+    branches:
+      - line-engine-lab
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  build:
-    # Standard GitHub-hosted Ubuntu runner. Public-repository usage is free.
-    # Keep manual-only: never run untrusted pull requests on privileged workflows.
+  verify-and-build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -18,28 +19,34 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Verify preinstalled Android SDK
+      - name: Verify Android SDK
         shell: bash
         run: |
           set -euo pipefail
-          echo "ANDROID_HOME=${ANDROID_HOME:-}"
-          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-}"
           test -d "${ANDROID_HOME}/platforms/android-35"
           test -d "${ANDROID_HOME}/build-tools/35.0.0"
-          ls -la "${ANDROID_HOME}/platforms"
-          ls -la "${ANDROID_HOME}/build-tools"
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
+      - name: Run engine unit tests
+        run: gradle --no-daemon --stacktrace :core:test
       - name: Assemble debug APK
+        run: gradle --no-daemon --stacktrace :android:assembleDebug
+      - name: Verify native libraries are packaged
         shell: bash
-        run: gradle --no-daemon --stacktrace --info :android:assembleDebug
+        run: |
+          set -euo pipefail
+          APK="android/build/outputs/apk/debug/android-debug.apk"
+          test -f "$APK"
+          unzip -l "$APK" | tee apk-contents.txt
+          grep -Eq 'lib/arm64-v8a/libgdx.so' apk-contents.txt
+          grep -Eq 'lib/arm64-v8a/libgdx-box2d.so' apk-contents.txt
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: the-line-debug-apk
+          name: the-line-engine-lab-debug-apk
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
