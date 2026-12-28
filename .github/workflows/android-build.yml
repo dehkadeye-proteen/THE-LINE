@@ -28,6 +28,11 @@ jobs:
           echo ==== JAVA AND GRADLE ====
           java -version
           call gradle --version
+          echo ==== ALIYUN GOOGLE MAVEN MIRROR POM ====
+          curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\theline-aliyun-headers.txt" -o "%TEMP%\theline-aliyun-agp.pom" "https://maven.aliyun.com/repository/google/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
+          echo CURL_EXIT=%ERRORLEVEL%
+          if exist "%TEMP%\theline-aliyun-headers.txt" type "%TEMP%\theline-aliyun-headers.txt"
+          if exist "%TEMP%\theline-aliyun-agp.pom" dir "%TEMP%\theline-aliyun-agp.pom"
           echo ==== CANONICAL GOOGLE MAVEN POM ====
           curl.exe -v -L --connect-timeout 15 --max-time 45 -D "%TEMP%\theline-google-headers.txt" -o "%TEMP%\theline-google-agp.pom" "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.6.1/gradle-8.6.1.pom"
           echo CURL_EXIT=%ERRORLEVEL%
