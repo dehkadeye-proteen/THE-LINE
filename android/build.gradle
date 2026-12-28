@@ -59,7 +59,7 @@ def copyAndroidNatives = tasks.register("copyAndroidNatives") {
 }
 
 tasks.configureEach { task ->
-    if (task.name.startsWith("merge") && task.name.endsWith("NativeLibs")) {
+    if (task.name.startsWith("merge") && task.name.endsWith("JniLibFolders")) {
         task.dependsOn(copyAndroidNatives)
     }
 }
