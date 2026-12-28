@@ -1,7 +1,15 @@
 plugins { id "com.android.application" }
+
+configurations {
+    // libGDX publishes Android .so files in classifier JARs. They must be
+    // extracted into jniLibs; adding those JARs to implementation is not enough.
+    natives
+}
+
 android {
     namespace "com.theline.game"
     compileSdk 35
+
     defaultConfig {
         applicationId "com.theline.game"
         minSdk 23
@@ -9,16 +17,49 @@ android {
         versionCode 2
         versionName "0.2.0-engine-lab"
     }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ["src/main/jniLibs"]
+        }
+    }
 }
+
 dependencies {
     implementation project(":core")
     implementation "com.badlogicgames.gdx:gdx-backend-android:1.13.1"
-    // Android packages native libraries from runtime dependencies. Keep them on
-    // the implementation configuration so AGP includes the ABI payloads.
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.1:natives-armeabi-v7a"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.1:natives-arm64-v8a"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.1:natives-x86_64"
-    implementation "com.badlogicgames.gdx:gdx-box2d-platform:1.13.1:natives-armeabi-v7a"
-    implementation "com.badlogicgames.gdx:gdx-box2d-platform:1.13.1:natives-arm64-v8a"
-    implementation "com.badlogicgames.gdx:gdx-box2d-platform:1.13.1:natives-x86_64"
+
+    natives "com.badlogicgames.gdx:gdx-platform:1.13.1:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:1.13.1:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-box2d-platform:1.13.1:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-box2d-platform:1.13.1:natives-armeabi-v7a"
+}
+
+def copyAndroidNatives = tasks.register("copyAndroidNatives") {
+    inputs.files(configurations.natives)
+    outputs.dir(layout.projectDirectory.dir("src/main/jniLibs"))
+    doLast {
+        def abiByClassifier = [
+            "natives-arm64-v8a.jar": "arm64-v8a",
+            "natives-armeabi-v7a.jar": "armeabi-v7a"
+        ]
+        configurations.natives.files.each { jar ->
+            def abi = abiByClassifier.find { suffix, value -> jar.name.endsWith(suffix) }?.value
+            if (abi != null) {
+                def destination = file("src/main/jniLibs/" + abi)
+                destination.mkdirs()
+                copy {
+                    from zipTree(jar)
+                    into destination
+                    include "*.so"
+                }
+            }
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name.startsWith("merge") && task.name.endsWith("NativeLibs")) {
+        task.dependsOn(copyAndroidNatives)
+    }
 }
