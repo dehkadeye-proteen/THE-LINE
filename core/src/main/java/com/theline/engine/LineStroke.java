@@ -4,22 +4,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Immutable, bounded geometry for a player-drawn line.
- *
- * Coordinates are game-world units. This class deliberately knows nothing
- * about rendering or physics: both systems consume the same canonical points.
- */
+/** Immutable, bounded geometry shared by the renderer and physics adapter. */
 public final class LineStroke {
-    public record Point(float x, float y) {
-        public Point {
-            if (!Float.isFinite(x) || !Float.isFinite(y)) {
+    public static final class Point {
+        private final float x, y;
+        public Point(float x, float y) {
+            if (!Float.isFinite(x) || !Float.isFinite(y))
                 throw new IllegalArgumentException("Stroke coordinates must be finite");
-            }
+            this.x = x; this.y = y;
         }
-        public float distance(Point other) {
-            return (float) Math.hypot(other.x - x, other.y - y);
-        }
+        public float x() { return x; }
+        public float y() { return y; }
+        public float distance(Point other) { return (float)Math.hypot(other.x - x, other.y - y); }
         public Point interpolate(Point other, float t) {
             return new Point(x + (other.x - x) * t, y + (other.y - y) * t);
         }
@@ -33,21 +29,15 @@ public final class LineStroke {
         this.points = Collections.unmodifiableList(new ArrayList<>(points));
         float total = 0f;
         for (int i = 1; i < points.size(); i++) total += points.get(i - 1).distance(points.get(i));
-        this.length = total;
+        length = total;
     }
 
-    /**
-     * Builds a stroke by spacing samples evenly, then simplifying them.
-     * Returns an empty stroke for fewer than two usable points.
-     */
     public static LineStroke create(List<Point> raw, float sampleSpacing,
                                     float simplifyTolerance, int maxPoints) {
         if (raw == null) throw new IllegalArgumentException("raw points are required");
-        if (!(sampleSpacing > 0f) || !(simplifyTolerance >= 0f) || maxPoints < 2) {
+        if (!(sampleSpacing > 0f) || !(simplifyTolerance >= 0f) || maxPoints < 2)
             throw new IllegalArgumentException("Invalid stroke sampling configuration");
-        }
         if (raw.size() < 2) return new LineStroke(List.of());
-
         List<Point> sampled = resample(raw, sampleSpacing);
         List<Point> simplified = simplify(sampled, simplifyTolerance);
         if (simplified.size() > maxPoints) simplified = reduceEvenly(simplified, maxPoints);
@@ -56,10 +46,9 @@ public final class LineStroke {
 
     private static List<Point> resample(List<Point> raw, float spacing) {
         List<Point> out = new ArrayList<>();
-        Point first = raw.get(0);
-        out.add(first);
+        Point anchor = raw.get(0);
+        out.add(anchor);
         float carry = 0f;
-        Point anchor = first;
         for (int i = 1; i < raw.size(); i++) {
             Point end = raw.get(i);
             float segment = anchor.distance(end);
@@ -84,8 +73,7 @@ public final class LineStroke {
     private static List<Point> simplify(List<Point> input, float tolerance) {
         if (input.size() <= 2 || tolerance == 0f) return input;
         boolean[] keep = new boolean[input.size()];
-        keep[0] = true;
-        keep[input.size() - 1] = true;
+        keep[0] = true; keep[input.size() - 1] = true;
         simplifyRange(input, 0, input.size() - 1, tolerance * tolerance, keep);
         List<Point> result = new ArrayList<>();
         for (int i = 0; i < input.size(); i++) if (keep[i]) result.add(input.get(i));
@@ -109,8 +97,7 @@ public final class LineStroke {
     }
 
     private static float distanceToSegmentSquared(Point p, Point a, Point b) {
-        float dx = b.x - a.x, dy = b.y - a.y;
-        float denominator = dx * dx + dy * dy;
+        float dx = b.x - a.x, dy = b.y - a.y, denominator = dx * dx + dy * dy;
         if (denominator < 1e-12f) {
             float x = p.x - a.x, y = p.y - a.y;
             return x * x + y * y;
@@ -122,17 +109,13 @@ public final class LineStroke {
 
     private static List<Point> reduceEvenly(List<Point> input, int max) {
         List<Point> result = new ArrayList<>(max);
-        for (int i = 0; i < max; i++) {
-            int index = Math.round(i * (input.size() - 1f) / (max - 1f));
-            result.add(input.get(index));
-        }
+        for (int i = 0; i < max; i++)
+            result.add(input.get(Math.round(i * (input.size() - 1f) / (max - 1f))));
         return result;
     }
 
     public List<Point> points() { return points; }
     public int pointCount() { return points.size(); }
     public float length() { return length; }
-    public boolean isUsable(float minimumLength) {
-        return points.size() >= 2 && length >= minimumLength;
-    }
+    public boolean isUsable(float minimumLength) { return points.size() >= 2 && length >= minimumLength; }
 }
